@@ -143,6 +143,16 @@ func ParseValue(value string, opts ...Option) (spanner.GenericColumnValue, error
 
 // ParseAssignments parses raw "name<separator>value" arguments into a
 // parameter map. Duplicate names are an error.
+//
+// Pass one complete assignment per argument. Prefer repeated flags, e.g.
+//
+//	--param='arr=[1, 2]' --param="s='a,b'"
+//
+// Shell quoting preserves each argument, but a CLI framework may still
+// split it at commas inside an ARRAY, STRUCT or STRING. For example, use
+// the sep:"none" tag on a []string flag in Kong. This also disables the
+// shorthand --param=n=1,m=2, so document which syntax your CLI accepts
+// and test it through the flag parser, not just [ParseAssignments].
 func ParseAssignments(args []string, opts ...Option) (map[string]spanner.GenericColumnValue, error) {
 	params := make(map[string]spanner.GenericColumnValue, len(args))
 	for _, arg := range args {
